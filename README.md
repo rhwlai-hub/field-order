@@ -22,8 +22,9 @@ Play either side against the computer, or two players on one screen. A game in p
 
 - **The Bastogne Crossroads, December 1944** (`scenarios/bastogne.js`): inspired by the real battle, with simplified strengths, map and timing. Not a historical simulation.
 - **Crossing at Valdmere, 1944** (`scenarios/valdmere.js`): a fictional river-crossing battle with invented places and generic sides.
+- **Kursk: Operation Citadel, July 1943** (`scenarios/kursk.js`): German pincers from north and south against the Soviet defence belts, with the 5th Guards Tank Army arriving near Prokhorovka. Simplified, with forces grouped as divisions and corps. Not a historical simulation.
 
-Neither battle has been balanced through playtesting yet.
+None of the battles has been balanced through playtesting yet.
 
 ## Rules in brief
 
@@ -62,7 +63,7 @@ A scenario is one object. Built-in scenarios are files in `scenarios/` that call
 ```
 
 - **Hexes** are named `CCRR`: column, then row, both starting at 1 from the top left (`0101`). Columns are flat-topped, and even-numbered columns sit half a hex lower than odd ones.
-- **Terrain letters:** `.` clear, `f` forest, `h` hills, `m` marsh, `u` town, `w` lake (impassable), `x` off the map.
+- **Terrain letters:** `.` clear, `f` forest, `h` hills, `m` marsh, `u` town, `d` fortified belt (move 2, defence −2), `w` lake (impassable), `x` off the map.
 - **Unit types:** `inf`, `arm`, `mech`, `art`, `para`, `recon`, `at`, `eng`. `cs` is combat strength as `[full, reduced]`, and `mv` is movement points. `arrive` makes the unit a reinforcement that enters on that turn at its `hex`. `range` lets a unit join attacks from that many hexes away.
 - **Optional:** `terrain` adds or overrides terrain types (`{ name, mv, def, fill, armorMv }`). `ai: { a: 'attack' }` sets how the computer plays a side; by default the side named in `victory` attacks.
 

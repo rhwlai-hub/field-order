@@ -166,7 +166,7 @@ th,td{border:1px solid var(--line);padding:4px 8px;text-align:center}
       <summary>Make your own battle</summary>
       <p>A scenario is one JSON object. Press <b>Load template</b> to start from Crossing at Valdmere, change it, then press <b>Add scenario</b>. Custom battles are saved in this browser.</p>
       <ul>
-        <li><code>map.rows</code>: one string per row, one letter per hex. <code>.</code> clear, <code>f</code> forest, <code>h</code> hills, <code>m</code> marsh, <code>u</code> town, <code>w</code> lake, <code>x</code> off the map.</li>
+        <li><code>map.rows</code>: one string per row, one letter per hex. <code>.</code> clear, <code>f</code> forest, <code>h</code> hills, <code>m</code> marsh, <code>u</code> town, <code>d</code> fortified belt, <code>w</code> lake, <code>x</code> off the map.</li>
         <li>Hexes are named <code>CCRR</code>, column then row, from <code>0101</code> at the top left. Odd columns sit half a hex higher.</li>
         <li><code>roads</code>: lists of waypoint hexes; the road is drawn straight between them. <code>rivers</code>: hex edges such as <code>"1304:NE"</code> (N, NE, SE, S, SW, NW).</li>
         <li><code>units</code>: <code>side</code>, <code>name</code>, <code>type</code> (inf, arm, mech, art, para, recon, at, eng), <code>size</code>, <code>cs</code> as [full, reduced], <code>mv</code>, <code>hex</code>. Add <code>arrive</code> for a reinforcement turn, and <code>range</code> for artillery.</li>
@@ -209,6 +209,7 @@ th,td{border:1px solid var(--line);padding:4px 8px;text-align:center}
 <script>window.SCENARIOS = [];</script>
 <script src="scenarios/bastogne.js"></script>
 <script src="scenarios/valdmere.js"></script>
+<script src="scenarios/kursk.js"></script>
 <script src="engine.js"></script>
 </body>
 </html>

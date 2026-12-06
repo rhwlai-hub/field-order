@@ -11,6 +11,7 @@ const BASE_T = {
   h: { name: 'Hills', mv: 2, def: 1, fill: '#d8bd8b' },
   m: { name: 'Marsh', mv: 3, def: 1, fill: '#bfc8a4', armorMv: 4 },
   u: { name: 'Town', mv: 1, def: 1, fill: '#dccfb8' },
+  d: { name: 'Fortified belt', mv: 2, def: 2, fill: '#dccba0' },
   w: { name: 'Lake', mv: 99, def: 0, fill: '#98b9c8' }
 };
 const COLS = ['1:2', '1:1', '2:1', '3:1', '4:1', '5:1', '6:1'];
@@ -379,7 +380,7 @@ function drawBoard() {
   for (const h of M.hexes.values()) {
     const [x, y] = center(h.id), tr = T[h.t] || T['.'];
     t += `<polygon data-h="${h.id}" points="${poly(x, y)}" fill="${esc(tr.fill)}" class="hx"/>`;
-    const pat = { f: 'pf', h: 'ph', m: 'pm' }[h.t];
+    const pat = { f: 'pf', h: 'ph', m: 'pm', d: 'pd' }[h.t];
     if (pat) t += `<polygon points="${poly(x, y, SZ - 2)}" fill="url(#${pat})" pointer-events="none"/>`;
     if (h.t === 'u') t += `<g class="town" pointer-events="none"><rect x="${x - 17}" y="${y - 12}" width="9" height="7"/><rect x="${x + 6}" y="${y - 16}" width="10" height="8"/><rect x="${x - 4}" y="${y + 8}" width="8" height="7"/><rect x="${x + 10}" y="${y + 4}" width="7" height="6"/></g>`;
     t += `<text x="${x}" y="${(y - SQ * SZ / 2 + 9).toFixed(1)}" class="hid">${h.id}</text>`;
@@ -390,6 +391,7 @@ function drawBoard() {
     <pattern id="pf" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.1" fill="#7f9159"/><circle cx="11" cy="10.5" r="3.1" fill="#7f9159"/></pattern>
     <pattern id="ph" width="16" height="12" patternUnits="userSpaceOnUse"><path d="M2 9q4-6 8 0" fill="none" stroke="#a07f4c" stroke-width="1.3"/></pattern>
     <pattern id="pm" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M1 6h6M8 2.5h5" stroke="#6b8d86" stroke-width="1.3"/></pattern>
+    <pattern id="pd" width="16" height="11" patternUnits="userSpaceOnUse"><path d="M0 7l3-3 3 3 3-3 3 3 3-3" fill="none" stroke="#6a5534" stroke-width="1.4"/><circle cx="12" cy="1.5" r="0.9" fill="#6a5534"/></pattern>
   </defs><g id="gT">${t}</g><g id="gF" pointer-events="none">${f}</g><g id="gH" pointer-events="none"></g><g id="gO" pointer-events="none"></g><g id="gU"></g>`;
   unitEls = new Map();
   fitZoom();
