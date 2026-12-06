@@ -4,9 +4,11 @@ A browser-based WWII hex wargame in which each battle is a data file. The rules 
 
 No build step and no dependencies: plain HTML, CSS and JavaScript.
 
+**[Play it in your browser](https://rhwlai-hub.github.io/field-order/)**
+
 ## Play
 
-Open `index.html` through any static web server, for example:
+To run it locally instead, open `index.html` through any static web server, for example:
 
 ```bash
 python3 -m http.server 8000
