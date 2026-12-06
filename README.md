@@ -69,3 +69,7 @@ A scenario is one object. Built-in scenarios are files in `scenarios/` that call
 - `index.html`: page, styles and rules screen
 - `engine.js`: hex maths, movement, combat, victory, computer opponent and rendering
 - `scenarios/`: one file per battle
+
+## License
+
+MIT. See [LICENSE](LICENSE).
