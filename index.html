@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a staff officer's map table — terse orders, honest numbers.
+   IDEA: a 1940s operations map with cardboard unit counters laid on it.
+   PICTURE: the hex map itself, filling the screen.
+   COLOUR and TYPE: olive-drab housing, paper map, signal red; Oswald for orders, Source Sans for text.
+   LAYOUT: header with turn track; map left, orders panel right; stacked under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#e9e1cc,#1b1c17);--ink:light-dark(#22231b,#ebe6d6);--panel:light-dark(#f6f0e1,#25271f);--line:light-dark(#cfc4a8,#3b3d31);--drab:#3b402d;--paper:#d8cba8;--red:#b3261e;--soft:light-dark(#5d5c4c,#b4ae9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;line-height:1.1;margin:0}
+button{font:600 15px/1 "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #e0a526;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button[hidden]{display:none}
+.top{background:var(--drab);color:#efe8d2;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px max(2vw,14px)}
+.brand{display:flex;flex-direction:column}
+.brand h1{font-size:26px;letter-spacing:.02em}
+#scnName{font-size:14px;color:#c9c1a5}
+#track{display:flex;gap:4px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+#track li{width:34px;height:38px;border:1.5px solid #6f7457;border-radius:4px;display:grid;place-items:center;font:600 14px Oswald,sans-serif;color:#d7cfb4;position:relative}
+#track li.past{opacity:.45}
+#track li.now{background:#efe8d2;color:var(--drab);border-color:#efe8d2}
+#track li span{position:absolute;bottom:3px;display:flex;gap:2px}
+#track li i{width:6px;height:6px;border-radius:50%;border:1px solid #0006}
+.hbtns{margin-left:auto;display:flex;gap:8px}
+.hbtns button{background:transparent;color:#efe8d2;border-color:#6f7457}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.board{position:relative;overflow:auto;background:#b9ab86;background-image:radial-gradient(#0000 60%,#0002);touch-action:pan-x pan-y;cursor:grab}
+#map{display:block;margin:10px;filter:drop-shadow(0 3px 6px #0004)}
+.hx{stroke:#5d4e3333;stroke-width:1}
+.hx:hover{stroke:#22231b;stroke-width:2}
+.hid{font:600 7.5px "Source Sans 3",sans-serif;fill:#4d4330;text-anchor:middle;opacity:0;pointer-events:none}
+#map.nums .hid{opacity:.6}
+.town rect{fill:#8a775e}
+.road{stroke:#9a3b2a;stroke-width:3.2;stroke-linecap:round}
+.river{stroke:#3c7ea6;stroke-width:5;stroke-linecap:round}
+.onm{font:600 10px "Source Sans 3",sans-serif;fill:#22231b;text-anchor:middle;paint-order:stroke;stroke:#f3ecd8;stroke-width:3px}
+.ovc{stroke:#22231b;stroke-width:1.3}
+.ovp{font:700 11px Oswald,sans-serif;text-anchor:middle}
+.ctr{cursor:pointer;transition:transform .35s ease}
+.ctr .cbg{stroke:#1a1a14;stroke-width:1.2;filter:drop-shadow(1.5px 2px 0 #0006)}
+.ctr.used{opacity:.55}
+.ctr.sel .cbg{stroke:#fff;stroke-width:3}
+.csz{font:700 8px Oswald,sans-serif;text-anchor:middle;letter-spacing:.5px}
+.ccs{font:600 12.5px Oswald,sans-serif;text-anchor:middle}
+.hl-move{fill:#fffbe899;stroke:#fffbe8;stroke-width:1.5}
+.hl-sel{fill:none;stroke:#111;stroke-width:3}
+.hl-tgt{fill:#b3261e40;stroke:#b3261e;stroke-width:3.5}
+.hl-can{fill:none;stroke:#e0a526;stroke-width:3;stroke-dasharray:6 4}
+.hl-atk{fill:#e0a52659;stroke:#e0a526;stroke-width:3.5}
+.hl-opt{fill:none;stroke:#b3261e;stroke-width:2.5;stroke-dasharray:4 4}
+.zoom{position:sticky;left:10px;bottom:10px;display:flex;gap:6px;align-items:center;width:max-content;margin:0 0 10px 10px;background:#f6f0e1e6;color:#22231b;padding:4px 10px 4px 4px;border-radius:8px}
+.zoom button{width:44px;padding:0;font-size:22px;background:#fff;color:#22231b;border-color:#cfc4a8}
+.zoom label{font-size:14px;display:flex;gap:6px;align-items:center}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+#phase{display:flex;gap:10px;align-items:center;font-size:17px}
+#phase small{font-size:14px;color:var(--soft)}
+.who{font:600 12px "Source Sans 3",sans-serif;background:var(--ink);color:var(--panel);padding:2px 7px;border-radius:10px;margin-left:4px;vertical-align:2px}
+.chip{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid #0007;flex:none}
+.chip.sq{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+#help{margin:0;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+#combat,#adv{border:1.5px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#combat[hidden],#adv[hidden]{display:none}
+#combat h3,#adv h3{font-size:18px}
+#combat p{margin:0}
+.odds{font-size:17px}
+.shifts{margin:0;padding-left:18px;font-size:14px;color:var(--soft)}
+.crt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.crt span{border:1px solid var(--line);border-radius:4px;text-align:center;font:600 13px Oswald,sans-serif;padding:3px 0}
+.crt small{display:block;font:400 11px "Source Sans 3";color:var(--soft)}
+.die{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--ink);color:var(--panel);font:600 16px Oswald;margin-right:4px}
+.vprow{display:flex;gap:8px;align-items:center;font-weight:600}
+.vprow b{margin-left:auto;font:600 18px Oswald,sans-serif}
+#vp p{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.hover{font-size:14px;margin:0;min-height:3em;color:var(--soft);border-top:1px solid var(--line);padding-top:10px}
+.panel h3{font-size:16px}
+#log{list-style:none;margin:0;padding:0;font-size:14px;display:flex;flex-direction:column;gap:5px}
+#log li{display:flex;gap:6px;align-items:baseline}
+#log i{width:8px;height:8px;border-radius:2px;flex:none;border:1px solid #0006}
+.lt{font:600 12px Oswald;color:var(--soft);flex:none;width:22px}
+.overlay{position:fixed;inset:0;background:#14150fcc;display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.overlay[hidden]{display:none}
+.sheet{background:var(--panel);color:var(--ink);border-radius:12px;max-width:1080px;width:100%;padding:clamp(20px,3vw,36px);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:14px}
+.sheet.small{max-width:460px;text-align:center;align-items:center}
+.sheet h2{font-size:clamp(30px,4vw,44px)}
+.sheet .lede{margin:0;max-width:68ch;color:var(--soft)}
+.wide{width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{border:1.5px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px;background:light-dark(#fffaf0,#2c2e25)}
+.card h3{font-size:24px}
+.card p{margin:0}
+.date{font-size:14px;color:var(--soft)}
+.sides{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600}
+.sides span{display:flex;gap:6px;align-items:center}
+.card .acts{margin-top:auto;padding-top:6px}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{font:600 18px Oswald,sans-serif;cursor:pointer;min-height:32px}
+details p,details li{max-width:75ch}
+code{font-size:14px;background:light-dark(#ece3cc,#33352b);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+textarea{width:100%;min-height:180px;font:14px/1.4 ui-monospace,Menlo,monospace;border:1.5px solid var(--line);border-radius:6px;padding:10px;background:var(--bg);color:var(--ink)}
+#impMsg{font-weight:600;margin:0}
+table{border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+.scroll{overflow-x:auto}
+#rules .sheet{max-width:760px}
+#rules h3{font-size:20px;margin-top:6px}
+#rules p,#rules li{margin:0 0 6px}
+#resT{padding-left:18px}
+#toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-10px);background:var(--drab);color:#efe8d2;font:600 18px Oswald,sans-serif;padding:10px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.ctr,#toast{transition:none}}
+@media (max-width:900px){
+  body{height:auto}
+  .main{grid-template-columns:1fr}
+  .board{height:62vh}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  .hbtns{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>Field Order</h1><span id="scnName">WWII hex battles</span></div>
+  <ol id="track" aria-label="Turn track"></ol>
+  <div class="hbtns"><button id="btnNew">Battles</button><button id="btnRules">Rules</button></div>
+</header>
+<main class="main">
+  <div class="board" id="board">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hex map"></svg>
+    <div class="zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><label><input type="checkbox" id="hexnums"> Hex numbers</label></div>
+  </div>
+  <aside class="panel">
+    <div id="phase"></div>
+    <p id="help"></p>
+    <div class="acts"><button id="btnEnd" class="primary">End movement</button><button id="btnUndo" hidden>Undo move</button></div>
+    <section id="combat" hidden></section>
+    <section id="adv" hidden><h3>Advance after combat</h3><p>Click a highlighted attacker to move it into the empty hex.</p><div class="acts"><button id="advStay">Stay put</button></div></section>
+    <section id="vp"></section>
+    <p id="hover" class="hover">Point at a hex or unit for details.</p>
+    <h3>Dispatches</h3>
+    <ol id="log"></ol>
+  </aside>
+</main>
+
+<div id="setup" class="overlay">
+  <div class="sheet">
+    <h2>Choose a battle</h2>
+    <p class="lede">Each battle is a scenario file: the map, the units, the reinforcements and what counts as victory. The rules engine is the same for all of them. Play either side against the computer, or two players on one screen.</p>
+    <div id="cont"></div>
+    <div id="cards" class="cards"></div>
+    <details>
+      <summary>Make your own battle</summary>
+      <p>A scenario is one JSON object. Press <b>Load template</b> to start from Crossing at Valdmere, change it, then press <b>Add scenario</b>. Custom battles are saved in this browser.</p>
+      <ul>
+        <li><code>map.rows</code>: one string per row, one letter per hex. <code>.</code> clear, <code>f</code> forest, <code>h</code> hills, <code>m</code> marsh, <code>u</code> town, <code>w</code> lake, <code>x</code> off the map.</li>
+        <li>Hexes are named <code>CCRR</code>, column then row, from <code>0101</code> at the top left. Odd columns sit half a hex higher.</li>
+        <li><code>roads</code>: lists of waypoint hexes; the road is drawn straight between them. <code>rivers</code>: hex edges such as <code>"1304:NE"</code> (N, NE, SE, S, SW, NW).</li>
+        <li><code>units</code>: <code>side</code>, <code>name</code>, <code>type</code> (inf, arm, mech, art, para, recon, at, eng), <code>size</code>, <code>cs</code> as [full, reduced], <code>mv</code>, <code>hex</code>. Add <code>arrive</code> for a reinforcement turn, and <code>range</code> for artillery.</li>
+        <li><code>objectives</code>: <code>hex</code>, <code>name</code>, <code>vp</code>, starting <code>owner</code>. <code>victory</code>: the side that must reach <code>vp</code> by the last turn.</li>
+        <li>Optional: <code>order</code> (who moves first), <code>terrain</code> (override or add terrain types), <code>ai</code> (set a side to "attack" or "defend").</li>
+      </ul>
+      <textarea id="imp" spellcheck="false" placeholder="Paste a scenario JSON here"></textarea>
+      <div class="acts"><button id="btnImport" class="primary">Add scenario</button><button id="btnTpl">Load template</button></div>
+      <p id="impMsg" role="status"></p>
+    </details>
+  </div>
+</div>
+
+<div id="rules" class="overlay" hidden>
+  <div class="sheet">
+    <h2>How to play</h2>
+    <h3>Turn sequence</h3>
+    <p>Each turn, every side takes a movement phase and then a combat phase, in the scenario’s order. Reinforcements appear at the start of their side’s movement phase, at their entry hex or the nearest free hex.</p>
+    <h3>Movement</h3>
+    <p>Each unit moves once, spending movement points to enter hexes. Along a road every hex costs ½ and rivers are bridged. Crossing a river elsewhere costs 2 extra. One unit per hex; you may pass through friendly units. A unit can always move one hex if it has the points to start.</p>
+    <p><b>Zones of control.</b> Every unit except artillery controls the six hexes around it. Entering an enemy zone ends a unit’s move, and a unit may not move directly from one enemy zone into another.</p>
+    <h3>Combat</h3>
+    <p>Pick an enemy unit, then add your adjacent units (artillery can join from its range). Total attack strength is compared with the defender’s to get the odds column, then shifted: −1 per terrain defence, −1 if every adjacent attacker is across an unbridged river (engineers cancel this), +1 for armour attacking into the open, −1 for artillery alone. Roll one die.</p>
+    <div class="scroll"><table id="crtT"></table></div>
+    <ul id="resT"></ul>
+    <p>Units have two steps: full strength, then reduced (red band). A retreating unit moves one hex away from the attackers and out of enemy zones; if it cannot, it loses a step. If the defender’s hex is emptied, one adjacent attacker may advance into it.</p>
+    <h3>Terrain</h3>
+    <div class="scroll"><table><thead><tr><th>Terrain</th><th>Move cost</th><th>Defence</th></tr></thead><tbody id="terT"></tbody></table></div>
+    <h3>Victory</h3>
+    <p>Moving into an objective takes it. The scenario names the side that must reach a VP total by the last turn. Holding every objective, or wiping out the enemy, wins at once.</p>
+    <div class="acts"><button id="rulesX" class="primary">Close</button></div>
+  </div>
+</div>
+
+<div id="over" class="overlay" hidden>
+  <div class="sheet small"><h2 id="overT"></h2><p id="overP"></p><div class="acts"><button id="btnAgain" class="primary">Choose a battle</button><button id="btnView">View the map</button></div></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>window.SCENARIOS = [];</script>
+<script src="scenarios/bastogne.js"></script>
+<script src="scenarios/valdmere.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
